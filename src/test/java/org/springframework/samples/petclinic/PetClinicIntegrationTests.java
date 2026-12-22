@@ -25,6 +25,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.samples.petclinic.vet.VetRepository;
 import org.springframework.web.client.RestClient;
@@ -56,6 +57,21 @@ public class PetClinicIntegrationTests {
 		RestClient restClient = RestClient.builder().baseUrl("http://localhost:" + port).build();
 		ResponseEntity<String> result = restClient.get().uri("/owners?lastName=").retrieve().toEntity(String.class);
 		assertThat(result.getStatusCode()).isEqualTo(HttpStatus.OK);
+	}
+
+	@Test
+	void ownerApiJson() {
+		RestClient restClient = RestClient.builder().baseUrl("http://localhost:" + port).build();
+		for (String uri : new String[] { "/api/owners/1", "/api/owners?lastName=Davis" }) {
+			ResponseEntity<String> result = restClient.get()
+				.uri(uri)
+				.accept(MediaType.APPLICATION_JSON)
+				.retrieve()
+				.toEntity(String.class);
+			assertThat(result.getStatusCode()).isEqualTo(HttpStatus.OK);
+			assertThat(result.getHeaders().getContentType()).isNotNull();
+			assertThat(result.getHeaders().getContentType().isCompatibleWith(MediaType.APPLICATION_JSON)).isTrue();
+		}
 	}
 
 	@Test
